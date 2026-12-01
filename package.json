@@ -1,7 +1,7 @@
 {
   "name": "marstek-desktop",
   "productName": "Marstek Desktop",
-  "version": "1.2.3",
+  "version": "1.2.4",
   "description": "Unofficial read-only desktop monitor for Marstek Venus batteries (local UDP Open API)",
   "main": "src/main/main.js",
   "author": "DEXTER251",

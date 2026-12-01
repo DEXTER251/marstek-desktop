@@ -11,6 +11,8 @@ const OPTIONAL_STALE_MS = 5 * 60 * 1000;
 const OFFLINE_AFTER_FAILURES = 3;
 // Upper limit of what the device can pull from the grid.
 const MAX_GRID_W = 2500;
+// SOC at or above which the battery counts as full.
+const FULL_SOC = 99.5;
 // Marstek devices expose a single instance; the id is part of the protocol, not a user setting.
 const DEVICE_ID = 0;
 
@@ -144,16 +146,23 @@ class Poller extends EventEmitter {
     const gridPower = num(es.ongrid_power) ?? num(mode && mode.ongrid_power);
     const offgridPower = num(es.offgrid_power) ?? num(mode && mode.offgrid_power);
     const rawBat = num(es.bat_power);
+    const full = soc !== null && soc >= FULL_SOC;
     let batteryPowerW = rawBat === null ? null : rawBat * sign;
     let batteryPowerEstimated = false;
+    // On a full battery the grid carries the off-grid output itself (the battery only idles), so there is
+    // nothing to charge and nothing to discharge.
+    let fullPassThrough = false;
     if (batteryPowerW === null && gridPower !== null) {
       // Newer firmwares (e.g. Venus E 3.0) do not report bat_power, so derive it from the grid port:
       // its power is negative while importing, so charging = PV + import. Load on the off-grid port is passed
       // through from the grid and does not touch the battery (a 850 W charge shows as -844 W on the grid port).
       batteryPowerW = (pvPower ?? 0) - gridPower;
       batteryPowerEstimated = true;
-      // With the grid port and solar idle, the load on the off-grid port can only come from the battery.
-      if (Math.abs(batteryPowerW) <= IDLE_THRESHOLD_W && (offgridPower ?? 0) > IDLE_THRESHOLD_W) {
+      if (full) {
+        batteryPowerW = 0;
+        fullPassThrough = true;
+      } else if (Math.abs(batteryPowerW) <= IDLE_THRESHOLD_W && (offgridPower ?? 0) > IDLE_THRESHOLD_W) {
+        // With the grid port and solar idle, the load on the off-grid port can only come from the battery.
         batteryPowerW = -offgridPower;
       }
     }
@@ -176,6 +185,10 @@ class Poller extends EventEmitter {
     let gridIncludesOutput = false;
     if (gridPower !== null && gridPower < -IDLE_THRESHOLD_W && batteryPowerW !== null && batteryPowerW > IDLE_THRESHOLD_W && (offgridPower ?? 0) > IDLE_THRESHOLD_W) {
       gridTotal = Math.max(-MAX_GRID_W, gridPower - offgridPower);
+      gridIncludesOutput = true;
+    } else if (fullPassThrough && gridPower !== null && Math.abs(gridPower) <= IDLE_THRESHOLD_W && (offgridPower ?? 0) > IDLE_THRESHOLD_W) {
+      // Full battery: the port reports ~0 but the output is fed from the grid.
+      gridTotal = -Math.min(MAX_GRID_W, offgridPower);
       gridIncludesOutput = true;
     }
 

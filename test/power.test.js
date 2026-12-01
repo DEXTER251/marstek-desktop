@@ -52,3 +52,16 @@ test('grid is left as reported when not charging', () => {
   assert.equal(s.gridPowerW, 0);
   assert.equal(s.gridIncludesOutput, false);
 });
+
+test('full battery: the output is fed from the grid, the battery neither charges nor discharges', () => {
+  const p = new Poller(() => settings);
+  const idleGrid = build(p, { bat_soc: 100, bat_cap: 5120, pv_power: 0, ongrid_power: 0, offgrid_power: 181 });
+  assert.equal(idleGrid.batteryPowerW, 0);
+  assert.equal(idleGrid.estimate.state, 'idle');
+  assert.equal(idleGrid.gridPowerW, -181);
+  assert.equal(idleGrid.gridIncludesOutput, true);
+  const reported = build(p, { bat_soc: 100, bat_cap: 5120, pv_power: 0, ongrid_power: -190, offgrid_power: 181 });
+  assert.equal(reported.batteryPowerW, 0);
+  assert.equal(reported.gridPowerW, -190);
+  assert.equal(reported.gridIncludesOutput, false);
+});
