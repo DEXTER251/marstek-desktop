@@ -35,3 +35,20 @@ test('a real bat_power from the device is used as is', () => {
   assert.equal(s.batteryPowerW, -700);
   assert.equal(s.batteryPowerEstimated, false);
 });
+
+test('while charging, the grid shows the charge plus the off-grid output (capped at 2.5 kW)', () => {
+  const p = new Poller(() => settings);
+  const s = build(p, { bat_soc: 98, bat_cap: 5120, pv_power: 0, ongrid_power: -844, offgrid_power: 340 });
+  assert.equal(s.batteryPowerW, 844); // battery power still comes from the raw grid port
+  assert.equal(s.gridPowerW, -1184);
+  assert.equal(s.gridIncludesOutput, true);
+  const big = build(p, { bat_soc: 50, bat_cap: 5120, pv_power: 0, ongrid_power: -2300, offgrid_power: 900 });
+  assert.equal(big.gridPowerW, -2500);
+});
+
+test('grid is left as reported when not charging', () => {
+  const p = new Poller(() => settings);
+  const s = build(p, { bat_soc: 98, bat_cap: 5120, pv_power: 0, ongrid_power: 0, offgrid_power: 340 });
+  assert.equal(s.gridPowerW, 0);
+  assert.equal(s.gridIncludesOutput, false);
+});

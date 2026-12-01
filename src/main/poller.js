@@ -9,6 +9,8 @@ const OPTIONAL_MAX_FAILS = 3;
 const OPTIONAL_BACKOFF_MS = 5 * 60 * 1000;
 const OPTIONAL_STALE_MS = 5 * 60 * 1000;
 const OFFLINE_AFTER_FAILURES = 3;
+// Upper limit of what the device can pull from the grid.
+const MAX_GRID_W = 2500;
 // Marstek devices expose a single instance; the id is part of the protocol, not a user setting.
 const DEVICE_ID = 0;
 
@@ -168,9 +170,18 @@ class Poller extends EventEmitter {
     });
     estimate.etaTs = estimate.hours === null ? null : Date.now() + estimate.hours * 3600 * 1000;
 
+    // While charging from the grid the device feeds the battery and also carries the off-grid output itself,
+    // so the real draw from the grid is the charge plus that output (the port only reports the charge part).
+    let gridTotal = gridPower;
+    let gridIncludesOutput = false;
+    if (gridPower !== null && gridPower < -IDLE_THRESHOLD_W && batteryPowerW !== null && batteryPowerW > IDLE_THRESHOLD_W && (offgridPower ?? 0) > IDLE_THRESHOLD_W) {
+      gridTotal = Math.max(-MAX_GRID_W, gridPower - offgridPower);
+      gridIncludesOutput = true;
+    }
+
     const now = Date.now();
     if (record) {
-      this.history.push({ t: now, soc, bat: batteryPowerW, pv: pvPower, grid: gridPower, off: offgridPower, temp: num(bat && bat.bat_temp) });
+      this.history.push({ t: now, soc, bat: batteryPowerW, pv: pvPower, grid: gridTotal, off: offgridPower, temp: num(bat && bat.bat_temp) });
       if (this.history.length > HISTORY_LIMIT) this.history.splice(0, this.history.length - HISTORY_LIMIT);
     }
 
@@ -191,7 +202,8 @@ class Poller extends EventEmitter {
       pvPowerW: pvPower,
       pvVoltage: num(pv && pv.pv_voltage),
       pvCurrent: num(pv && pv.pv_current),
-      gridPowerW: gridPower,
+      gridPowerW: gridTotal,
+      gridIncludesOutput,
       offgridPowerW: offgridPower,
       mode: normalizeMode(mode && mode.mode),
       ct: em ? { connected: em.ct_state === 1, total: num(em.total_power), a: num(em.a_power), b: num(em.b_power), c: num(em.c_power) } : null,

@@ -260,8 +260,9 @@ function render(s) {
   $('tPvS').textContent = s.pvVoltage !== null ? `${nf(1).format(s.pvVoltage)} V · ${nf(1).format(s.pvCurrent ?? 0)} A` : '';
   $('tGrid').textContent = fmtPower(s.gridPowerW);
   const gridNote = s.gridPowerW === null || Math.abs(s.gridPowerW) < 15 ? '' : t(s.gridPowerW < 0 ? 'gridImport' : 'gridExport');
+  const inclNote = s.gridIncludesOutput ? t('gridInclOutput') : '';
   const ctNote = s.ct && s.ct.connected && s.ct.total !== null ? `CT: ${fmtPower(s.ct.total)}` : '';
-  $('tGridS').textContent = [gridNote, ctNote].filter(Boolean).join(' · ');
+  $('tGridS').textContent = [gridNote, inclNote, ctNote].filter(Boolean).join(' · ');
   $('tOff').textContent = fmtPower(s.offgridPowerW);
   $('tTemp').textContent = s.tempC === null ? '—' : `${nf(1).format(s.tempC)} °C`;
   $('tUpd').textContent = s.lastUpdate ? new Date(s.lastUpdate).toLocaleTimeString(lang) : '—';
