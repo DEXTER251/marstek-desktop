@@ -1,0 +1,55 @@
+{
+  "name": "marstek-desktop",
+  "productName": "Marstek Desktop",
+  "version": "1.2.2",
+  "description": "Unofficial read-only desktop monitor for Marstek Venus batteries (local UDP Open API)",
+  "main": "src/main/main.js",
+  "author": "DEXTER251",
+  "license": "MIT",
+  "homepage": "https://github.com/DEXTER251/marstek-desktop",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/DEXTER251/marstek-desktop.git"
+  },
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test",
+    "icons": "node scripts/make-icons.js",
+    "dist": "electron-builder --win --publish never",
+    "dist:dir": "electron-builder --win --dir"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "dev.marstek-desktop.app",
+    "productName": "Marstek Desktop",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "win": {
+      "icon": "build/icon.png",
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "perMachine": false,
+      "shortcutName": "Marstek Desktop",
+      "artifactName": "${productName}-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "${productName}-${version}-portable.${ext}"
+    }
+  }
+}
