@@ -6,6 +6,8 @@
 
 > Не пов’язано з Marstek.
 
+<p align="center"><img src="docs/screenshots/app-uk.png" alt="Marstek Desktop: панель, графік історії та статистика" width="820"></p>
+
 ## Можливості
 
 - Кільцевий індикатор SOC, статус «заряджається / розряджається», **оцінка часу** до 100 % (або до цільового заряду) чи до мінімального рівня та час завершення
@@ -51,7 +53,7 @@ npm run dist
 
 У теці `dist/` з’являться інсталятор (`Marstek Desktop-Setup-x.y.z.exe`) і portable-версія. Іконку можна перегенерувати командою `npm run icons`.
 
-GitHub Actions (`.github/workflows/build.yml`) збирає exe при кожному push; при теґу `v*` (наприклад, `git tag v1.2.2 && git push --tags`) створюється Release із файлами.
+GitHub Actions (`.github/workflows/build.yml`) збирає exe при кожному push; при теґу `v*` (наприклад, `git tag v1.2.5 && git push --tags`) створюється Release із файлами.
 
 ## Нотатки
 

@@ -6,6 +6,8 @@ Unofficial desktop **monitor** for **Marstek Venus** batteries (C / E / D): stat
 
 > Not affiliated with Marstek.
 
+<p align="center"><img src="docs/screenshots/app-en.png" alt="Marstek Desktop: dashboard, history chart and statistics" width="820"></p>
+
 ## Features
 
 - SOC ring, charging / discharging status, **time estimate** to full (or to a charge target) or to the minimum level, with the finish time
@@ -51,7 +53,7 @@ npm run dist
 
 `dist/` will contain an installer (`Marstek Desktop-Setup-x.y.z.exe`) and a portable build. Regenerate the icon with `npm run icons`.
 
-GitHub Actions (`.github/workflows/build.yml`) builds the exe on every push; pushing a `v*` tag (e.g. `git tag v1.2.2 && git push --tags`) creates a Release with the files.
+GitHub Actions (`.github/workflows/build.yml`) builds the exe on every push; pushing a `v*` tag (e.g. `git tag v1.2.5 && git push --tags`) creates a Release with the files.
 
 ## Notes
 
@@ -70,6 +72,8 @@ npm test      # unit tests: time estimate, history, statistics, settings
 ```
 
 Layout: `src/main` is the Electron main process (UDP client, polling, history, tray), `src/renderer` is the UI, `src/shared` holds translations and calculations.
+
+The README screenshots are generated from the real UI with a fake device and synthetic history: `node scripts/make-screenshots.js` (writes `docs/screenshots/`).
 
 To add a language, copy the `en` block in `src/shared/i18n.js`, translate the values and set `_name`.
 
