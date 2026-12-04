@@ -37,4 +37,21 @@ function dailyEnergy(points) {
   return out;
 }
 
-if (typeof module !== 'undefined' && module.exports) module.exports = { dailyEnergy, dayKey };
+/**
+ * Device counters minus the values captured when the user pressed "Reset".
+ * A counter that went backwards (device reset or firmware update) is shown as-is.
+ */
+function energySince(totals, baseline) {
+  const keys = ['pvWh', 'gridInWh', 'gridOutWh', 'loadWh'];
+  const out = {};
+  for (const k of keys) {
+    const cur = totals ? totals[k] : null;
+    const base = baseline ? baseline[k] : null;
+    if (!Number.isFinite(cur)) out[k] = null;
+    else if (!Number.isFinite(base)) out[k] = cur;
+    else out[k] = cur >= base ? cur - base : cur;
+  }
+  return out;
+}
+
+if (typeof module !== 'undefined' && module.exports) module.exports = { dailyEnergy, dayKey, energySince };

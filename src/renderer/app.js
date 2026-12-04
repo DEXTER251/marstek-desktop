@@ -1,5 +1,5 @@
 'use strict';
-/* global I18N, resolveLang, redrawCharts, bindChart, loadHistory, updateToday, marstek */
+/* global I18N, resolveLang, redrawCharts, bindChart, loadHistory, updateToday, energySince, marstek */
 
 const $ = (id) => document.getElementById(id);
 const LIVE_LIMIT = 6000;
@@ -12,6 +12,7 @@ let systemLocale = 'en';
 let live = [];
 let longHist = [];
 let firstRun = true;
+let lastTotals = null;
 
 function t(key, vars = {}) {
   const s = (I18N[lang] && I18N[lang][key]) || I18N.en[key] || key;
@@ -27,6 +28,40 @@ function applyI18n() {
     el.title = t(el.dataset.i18nTitle);
   });
   $('setupTitle').textContent = t(firstRun ? 'welcome' : 'settingsTitle');
+  renderTotals();
+}
+
+function parseBaseline() {
+  try {
+    const b = settings && settings.totalsBaseline ? JSON.parse(settings.totalsBaseline) : null;
+    return b && typeof b === 'object' ? b : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Device counters are lifetime values; after "Reset" they are shown relative to that moment. */
+function renderTotals() {
+  const base = parseBaseline();
+  const tot = energySince(lastTotals, base);
+  $('totPv').textContent = fmtEnergy(tot.pvWh);
+  $('totIn').textContent = fmtEnergy(tot.gridInWh);
+  $('totOut').textContent = fmtEnergy(tot.gridOutWh);
+  $('totLoad').textContent = fmtEnergy(tot.loadWh);
+  $('totTitle').textContent = base && base.t ? t('totalsSince', { d: new Date(base.t).toLocaleString(lang, { dateStyle: 'medium', timeStyle: 'short' }) }) : t('totals');
+  $('btnTotAll').classList.toggle('hidden', !base);
+  $('btnTotReset').disabled = !lastTotals;
+}
+
+async function resetTotals() {
+  if (!lastTotals || !window.confirm(t('totalsResetConfirm'))) return;
+  settings = await marstek.saveSettings({ totalsBaseline: JSON.stringify({ t: Date.now(), ...lastTotals }) });
+  renderTotals();
+}
+
+async function showAllTotals() {
+  settings = await marstek.saveSettings({ totalsBaseline: '' });
+  renderTotals();
 }
 
 /* ---------- formatting ---------- */
@@ -269,10 +304,8 @@ function render(s) {
   $('tMode').textContent = s.mode || '';
 
   const tot = s.totals || {};
-  $('totPv').textContent = fmtEnergy(tot.pvWh);
-  $('totIn').textContent = fmtEnergy(tot.gridInWh);
-  $('totOut').textContent = fmtEnergy(tot.gridOutWh);
-  $('totLoad').textContent = fmtEnergy(tot.loadWh);
+  lastTotals = tot;
+  renderTotals();
 
   if (s.online && s.lastUpdate && (!live.length || live[live.length - 1].t !== s.lastUpdate)) {
     live.push({ t: s.lastUpdate, soc: s.soc, bat: s.batteryPowerW, pv: s.pvPowerW, grid: s.gridPowerW, off: s.offgridPowerW, temp: s.tempC });
@@ -294,6 +327,8 @@ function bind() {
   $('btnScan').addEventListener('click', onScan);
   $('btnTest').addEventListener('click', onTest);
   $('btnSave').addEventListener('click', onSave);
+  $('btnTotReset').addEventListener('click', resetTotals);
+  $('btnTotAll').addEventListener('click', showAllTotals);
   $('linkRepo').addEventListener('click', (e) => {
     e.preventDefault();
     marstek.openRepo();

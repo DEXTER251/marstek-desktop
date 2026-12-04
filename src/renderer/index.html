@@ -157,7 +157,13 @@
         </div>
 
         <div class="card totals">
-          <div class="card-head"><h2 data-i18n="totals">Lifetime energy</h2></div>
+          <div class="card-head">
+            <h2 id="totTitle" data-i18n="totals">Device energy counters (all time)</h2>
+            <div class="row-gap">
+              <button class="btn ghost small hidden" id="btnTotAll" data-i18n="totalsShowAll">Show all time</button>
+              <button class="btn ghost small" id="btnTotReset" data-i18n="totalsReset">Reset</button>
+            </div>
+          </div>
           <div class="totals-grid">
             <div><div class="tile-k" data-i18n="totPv">Solar generated</div><div class="tot-v" id="totPv">—</div><div class="tile-s" id="todPv"></div></div>
             <div><div class="tile-k" data-i18n="totIn">Grid input</div><div class="tot-v" id="totIn">—</div><div class="tile-s" id="todIn"></div></div>

@@ -96,6 +96,8 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
 .btn.primary:hover { filter: brightness(1.1); }
 .btn.ghost { background: transparent; }
 .btn.danger { color: var(--red); }
+.btn.small { padding: 5px 12px; font-size: 12.5px; }
+.row-gap { display: flex; gap: 8px; }
 .found { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
 .found-item { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; border-radius: 10px; background: rgba(0,0,0,.25); border: 1px solid var(--card-border); font-size: 13px; }
 .advanced summary { cursor: pointer; color: var(--muted); font-size: 13px; text-transform: uppercase; letter-spacing: .8px; font-weight: 600; margin-bottom: 4px; }

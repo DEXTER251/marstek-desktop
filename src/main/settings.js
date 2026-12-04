@@ -16,6 +16,8 @@ const DEFAULTS = Object.freeze({
   autoStart: false,
   notifications: true,
   lowSocAlert: 15,
+  // JSON of the device energy counters at the moment the user pressed "Reset" ('' = show raw device counters).
+  totalsBaseline: '',
 });
 
 // [min, max] for numeric settings; values outside are clamped.
